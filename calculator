@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>riiframes Photography Calculator - Excel Style</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background: #667eea;
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .download-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .download-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .spreadsheet {
+            padding: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 2px solid #c0c0c0;
+            margin-bottom: 30px;
+        }
+
+        th {
+            background: #e7e6e6;
+            border: 1px solid #c0c0c0;
+            padding: 10px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+        }
+
+        td {
+            border: 1px solid #d0d0d0;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .col-header {
+            background: #f2f2f2;
+            font-weight: 600;
+            width: 30%;
+        }
+
+        .col-input {
+            width: 35%;
+            background: #fff;
+        }
+
+        .col-formula {
+            width: 35%;
+            background: #f9f9f9;
+            font-family: 'Courier New', monospace;
+            color: #2b5797;
+            font-size: 13px;
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #d0d0d0;
+            font-size: 14px;
+            font-family: 'Calibri', sans-serif;
+        }
+
+        select:focus, input[type="number"]:focus {
+            outline: 2px solid #667eea;
+            border-color: #667eea;
+        }
+
+        .checkbox-cell {
+            text-align: center;
+        }
+
+        .checkbox-cell input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .total-row {
+            background: #fff2cc !important;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .total-value {
+            background: #fff2cc !important;
+            color: #c00000;
+            font-weight: bold;
+            font-size: 18px;
+            text-align: right;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin: 30px 0 15px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .package-info {
+            background: #e7f3ff;
+            border-left: 4px solid #2b5797;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .addon-info {
+            background: #f0f0f0;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 13px;
+            border-radius: 4px;
+        }
+
+        .addon-info table {
+            border: 1px solid #c0c0c0;
+            margin-top: 10px;
+        }
+
+        .addon-info th {
+            background: #d0d0d0;
+        }
+
+        .price-cell {
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .instructions {
+            background: #fffacd;
+            border: 1px solid #ffd700;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .instructions strong {
+            color: #c00000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📸 riiframes Photography - Price Calculator</h1>
+            <button class="download-btn" onclick="downloadInstructions()">📥 Download Instructions</button>
+        </div>
+
+        <div class="spreadsheet">
+            <div class="instructions">
+                <strong>📋 How to Use:</strong> Select your package from the dropdown, enter quantities for add-ons, and check the box for rush delivery. The total price will calculate automatically!
+            </div>
+
+            <div class="section-title">📊 PRICE CALCULATION SHEET</div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th class="col-header">ITEM</th>
+                        <th class="col-input">INPUT</th>
+                        <th class="col-formula">CALCULATION / RESULT</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="col-header">Package</td>
+                        <td class="col-input">
+                            <select id="package" onchange="calculate()">
+                                <option value="0">-- Select Package --</option>
+                                <option value="250">Mini - $250</option>
+                                <option value="375">Small - $375</option>
+                                <option value="500">Standard - $500</option>
+                                <option value="750">Deluxe - $750</option>
+                                <option value="1000">Premium - $1,000</option>
+                                <option value="1500">Signature - $1,500</option>
+                            </select>
+                        </td>
+                        <td class="col-formula price-cell" id="basePrice">$0.00</td>
+                    </tr>
+                    <tr>
+                        <td class="col-header">Extra Photos</td>
+                        <td class="col-input">
+                            <input type="number" id="extraPhotos" min="0" value="0" onchange="calculate()">
+                        </td>
+                        <td class="col-formula price-cell" id="photosCalc">0 × $10 = $0.00</td>
+                    </tr>
+                    <tr>
+                        <td class="col-header">Extra Outfits</td>
+                        <td class="col-input">
+                            <input type="number" id="extraOutfits" min="0" value="0" onchange="calculate()">
+                        </td>
+                        <td class="col-formula price-cell" id="outfitsCalc">0 × $30 = $0.00</td>
+                    </tr>
+                    <tr>
+                        <td class="col-header">Extra Locations</td>
+                        <td class="col-input">
+                            <input type="number" id="extraLocations" min="0" value="0" onchange="calculate()">
+                        </td>
+                        <td class="col-formula price-cell" id="locationsCalc">0 × $50 = $0.00</td>
+                    </tr>
+                    <tr>
+                        <td class="col-header">Rush Delivery (48hrs)</td>
+                        <td class="col-input checkbox-cell">
+                            <input type="checkbox" id="rushDelivery" onchange="calculate()">
+                        </td>
+                        <td class="col-formula price-cell" id="rushCalc">$0.00</td>
+                    </tr>
+                    <tr class="total-row">
+                        <td class="col-header">TOTAL PRICE</td>
+                        <td class="col-input" style="background: #fff2cc;"></td>
+                        <td class="total-value" id="totalPrice">$0.00</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="section-title">📦 PACKAGE DETAILS</div>
+            <div class="package-info">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Package</th>
+                            <th>Time</th>
+                            <th>Edited Photos</th>
+                            <th>Outfits</th>
+                            <th>Locations</th>
+                            <th>Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Mini (Base)</strong></td>
+                            <td>45 mins</td>
+                            <td>15</td>
+                            <td>1</td>
+                            <td>1</td>
+                            <td class="price-cell">$250</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Small</strong></td>
+                            <td>70 mins</td>
+                            <td>25</td>
+                            <td>1–2</td>
+                            <td>1</td>
+                            <td class="price-cell">$375</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Standard</strong></td>
+                            <td>90 mins</td>
+                            <td>30</td>
+                            <td>2</td>
+                            <td>1–2</td>
+                            <td class="price-cell">$500</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Deluxe</strong></td>
+                            <td>115 mins</td>
+                            <td>45</td>
+                            <td>3</td>
+                            <td>2</td>
+                            <td class="price-cell">$750</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Premium</strong></td>
+                            <td>180 mins</td>
+                            <td>60</td>
+                            <td>3–4</td>
+                            <td>2–3</td>
+                            <td class="price-cell">$1,000</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Signature</strong></td>
+                            <td>205 mins</td>
+                            <td>90</td>
+                            <td>4–5</td>
+                            <td>3</td>
+                            <td class="price-cell">$1,500</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section-title">➕ ADD-ONS PRICING</div>
+            <div class="addon-info">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Add-On</th>
+                            <th>Description</th>
+                            <th>Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Extra Photo</strong></td>
+                            <td>Each additional edited photo</td>
+                            <td class="price-cell">$10 each</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Extra Outfit</strong></td>
+                            <td>Add 1 more outfit to your session</td>
+                            <td class="price-cell">$30 each</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Extra Location</strong></td>
+                            <td>Add another location to your shoot</td>
+                            <td class="price-cell">$50 each</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Rush Delivery</strong></td>
+                            <td>Receive edited photos within 48 hours</td>
+                            <td class="price-cell">$50</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculate() {
+            const basePrice = parseFloat(document.getElementById('package').value) || 0;
+            const extraPhotos = parseInt(document.getElementById('extraPhotos').value) || 0;
+            const extraOutfits = parseInt(document.getElementById('extraOutfits').value) || 0;
+            const extraLocations = parseInt(document.getElementById('extraLocations').value) || 0;
+            const rushDelivery = document.getElementById('rushDelivery').checked;
+
+            const photosCost = extraPhotos * 10;
+            const outfitsCost = extraOutfits * 30;
+            const locationsCost = extraLocations * 50;
+            const rushCost = rushDelivery ? 50 : 0;
+
+            const total = basePrice + photosCost + outfitsCost + locationsCost + rushCost;
+
+            document.getElementById('basePrice').textContent = `$${basePrice.toFixed(2)}`;
+            document.getElementById('photosCalc').textContent = `${extraPhotos} × $10 = $${photosCost.toFixed(2)}`;
+            document.getElementById('outfitsCalc').textContent = `${extraOutfits} × $30 = $${outfitsCost.toFixed(2)}`;
+            document.getElementById('locationsCalc').textContent = `${extraLocations} × $50 = $${locationsCost.toFixed(2)}`;
+            document.getElementById('rushCalc').textContent = rushDelivery ? `$50.00` : `$0.00`;
+            document.getElementById('totalPrice').textContent = `$${total.toFixed(2)}`;
+        }
+
+        function downloadInstructions() {
+            const instructions = `
+RIIFRAMES PHOTOGRAPHY - EXCEL/GOOGLE SHEETS SETUP INSTRUCTIONS
+
+📊 CREATE YOUR OWN SPREADSHEET:
+
+COLUMN SETUP:
+A: Item | B: Input | C: Calculation/Result
+
+ROW 1 - Package:
+B1: Dropdown (Mini=250, Small=375, Standard=500, Deluxe=750, Premium=1000, Signature=1500)
+C1: =B1
+
+ROW 2 - Extra Photos:
+B2: Number input
+C2: =B2*10
+
+ROW 3 - Extra Outfits:
+B3: Number input
+C3: =B3*30
+
+ROW 4 - Extra Locations:
+B4: Number input
+C4: =B4*50
+
+ROW 5 - Rush Delivery:
+B5: Dropdown (Yes/No)
+C5: =IF(B5="Yes",50,0)
+
+ROW 6 - TOTAL:
+C6: =C1+C2+C3+C4+C5
+
+💡 TIP: Format column C as currency ($)
+            `;
+            
+            const blob = new Blob([instructions], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'riiframes-spreadsheet-instructions.txt';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Initialize
+        calculate();
+    </script>
+</body>
+</html>
